@@ -2,167 +2,76 @@
 
 ## Project Overview
 
-A comprehensive three-tier article management and optimization system that scrapes articles from BeyondChats blogs, optimizes them using AI based on top-ranking Google search results, and displays both original and optimized versions through a responsive frontend interface.
-
-## Architecture
-
-### Three-Tier System
-1. **Laravel Backend**: RESTful API for CRUD operations on articles
-2. **NodeJS Automation**: Standalone scripts for web scraping and AI optimization
-3. **React Frontend**: Modern UI for viewing and managing articles
+A comprehensive web-based article management and optimization system that scrapes articles from BeyondChats blogs, optimizes them using AI based on top-ranking Google search results, and displays both original and optimized versions through a responsive frontend interface.
 
 ## Key Features
 
-### Phase 1: Laravel Backend API
-- RESTful API endpoints for article management
-- MySQL database with articles table
-- Full CRUD operations (Create, Read, Update, Delete)
-- Optimized article relationship tracking
-- CORS configuration for frontend integration
+### Phase 1: Article Scraping and API
+- Scrape articles from BeyondChats blogs (https://beyondchats.com/blogs/)
+- Store articles in Supabase database with complete metadata
+- Full CRUD API operations for article management
 
-### Phase 2: NodeJS Automation Scripts
-- **Article Scraping**: Automated content extraction from BeyondChats blogs
-- **AI Optimization**: LLM-powered article regeneration using Gemini 2.5 Flash
-- **Reference Integration**: Automatic citation of source articles
-- **Batch Processing**: Optimize multiple articles in sequence
-- **Error Handling**: Comprehensive logging and error recovery
+### Phase 2: AI-Powered Article Optimization
+- Automated Google search for related top-ranking articles
+- Content extraction from top search results
+- LLM-powered article regeneration using Gemini 2.5 Flash
+- Reference citations appended to optimized articles
 
-### Phase 3: React Frontend
+### Phase 3: Professional Frontend Interface
 - Clean, modern UI with professional blue (#2563EB) and white (#F8FAFC) color scheme
 - Card-based layout for easy article browsing
 - Separate views for original and optimized articles
 - Responsive design for desktop and mobile devices
-- Real-time data fetching from Laravel API
+- Real-time optimization status tracking
 
 ## Tech Stack
 
-- **Backend**: Laravel 10+ (PHP 8.1+)
-- **Automation**: Node.js 18+ with ES Modules
-- **Frontend**: React 18 + TypeScript + Vite
+- **Frontend**: React + TypeScript + Vite
 - **UI Framework**: shadcn/ui + Tailwind CSS
-- **Database**: MySQL 8.0+
+- **Backend**: Supabase (Database + Edge Functions)
 - **APIs**: 
   - Webpage Content Extract API (for article scraping)
   - Gemini 2.5 Flash LLM API (for content optimization)
 
-## Setup Instructions
+## How to Use
 
-### 1. Laravel Backend Setup
+### 1. Scrape Articles
+Click the "Scrape Articles" button on the main page to fetch articles from BeyondChats blogs. The system will automatically extract and store article content, including title, author, publish date, and full text.
 
-```bash
-# Create Laravel project
-composer create-project laravel/laravel article-api
-cd article-api
+### 2. View Original Articles
+Navigate to the "Original" tab to see all scraped articles displayed in a clean card-based layout. Each card shows:
+- Article title and author
+- Publication date
+- Content preview
+- Link to original source
 
-# Configure database in .env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=article_management
-DB_USERNAME=root
-DB_PASSWORD=
-
-# Create migration, model, and controller
-php artisan make:migration create_articles_table
-php artisan make:model Article
-php artisan make:controller ArticleController
-
-# Copy code from docs/LARAVEL_API.md
-
-# Run migrations
-php artisan migrate
-
-# Start Laravel server
-php artisan serve
-```
-
-The Laravel API will be available at `http://localhost:8000/api`
-
-See `docs/LARAVEL_API.md` for complete Laravel implementation details.
-
-### 2. NodeJS Automation Setup
-
-```bash
-# Navigate to automation directory
-cd nodejs-automation
-
-# Install dependencies
-npm install
-
-# Configure environment
-cp .env.example .env
-
-# Edit .env with your Laravel API URL
-LARAVEL_API_URL=http://localhost:8000/api
-```
-
-See `nodejs-automation/README.md` for detailed usage instructions.
-
-### 3. React Frontend Setup
-
-```bash
-# Install dependencies
-npm install
-
-# Configure environment
-cp .env.example .env
-
-# Edit .env with your Laravel API URL
-VITE_LARAVEL_API_URL=http://localhost:8000/api
-
-# Start development server
-npm run dev
-```
-
-The React app will be available at `http://localhost:5173`
-
-## Usage Workflow
-
-### Step 1: Start Laravel Backend
-```bash
-cd article-api
-php artisan serve
-```
-
-### Step 2: Scrape Articles
-```bash
-cd nodejs-automation
-npm run scrape
-```
-
-This will:
-- Fetch articles from BeyondChats blogs
-- Extract content (title, author, date, text)
-- Save to Laravel API
-- Skip duplicates automatically
-
-### Step 3: Optimize Articles
-```bash
-# Optimize all articles
-npm run optimize
-
-# Or optimize a specific article
-node optimize-article.js <article-id>
-```
-
-This will:
-- Fetch original articles from Laravel API
-- Search for reference articles
-- Use AI to regenerate optimized content
+### 3. Optimize Articles
+Click the "Optimize" button on any original article card to trigger AI-powered optimization. The system will:
+- Search for related top-ranking articles
+- Extract content from reference sources
+- Use AI to regenerate the article with improved formatting and style
 - Append reference citations
-- Save optimized versions to Laravel API
 
-### Step 4: View in Frontend
-```bash
-cd ..
-npm run dev
-```
+### 4. View Optimized Articles
+Switch to the "Optimized" tab to see all AI-enhanced articles. Optimized articles include:
+- Improved content structure and readability
+- Professional formatting aligned with top-ranking articles
+- Reference citations at the bottom
 
-Open `http://localhost:5173` to:
-- View all original articles
-- View all optimized articles
-- Compare original vs optimized versions
-- Access source links and references
+## Database Schema
+
+### Articles Table
+- `id`: UUID (Primary Key)
+- `title`: Article title
+- `content`: Full article text
+- `author`: Article author
+- `publish_date`: Publication date
+- `source_url`: Original article URL
+- `is_optimized`: Boolean flag
+- `reference_urls`: Array of reference URLs (for optimized articles)
+- `original_article_id`: Link to original article (for optimized versions)
+- `created_at`: Creation timestamp
+- `updated_at`: Last update timestamp
 
 ## Project Info
 

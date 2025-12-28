@@ -4,14 +4,16 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Download, RefreshCw, Sparkles, FileText, AlertCircle, Terminal } from 'lucide-react';
-import { getArticles } from '@/services/laravel-api';
+import { Download, RefreshCw, Sparkles, FileText, AlertCircle } from 'lucide-react';
+import { getArticles, scrapeArticles, optimizeArticle } from '@/db/api';
 import type { Article } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [scraping, setScraping] = useState(false);
+  const [optimizingId, setOptimizingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -38,20 +40,54 @@ export default function ArticlesPage() {
     loadArticles();
   }, []);
 
-  const handleScrapeArticles = () => {
-    toast({
-      title: 'Run NodeJS Script',
-      description: 'Please run: npm run scrape in the nodejs-automation directory',
-      duration: 5000,
-    });
+  const handleScrapeArticles = async () => {
+    try {
+      setScraping(true);
+      setError(null);
+      const result = await scrapeArticles();
+      
+      toast({
+        title: 'Success',
+        description: result.message,
+      });
+      
+      await loadArticles();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to scrape articles';
+      setError(errorMsg);
+      toast({
+        title: 'Error',
+        description: errorMsg,
+        variant: 'destructive',
+      });
+    } finally {
+      setScraping(false);
+    }
   };
 
-  const handleOptimizeArticle = (articleId: string) => {
-    toast({
-      title: 'Run NodeJS Script',
-      description: `Please run: node optimize-article.js ${articleId} in the nodejs-automation directory`,
-      duration: 5000,
-    });
+  const handleOptimizeArticle = async (articleId: string) => {
+    try {
+      setOptimizingId(articleId);
+      setError(null);
+      const result = await optimizeArticle(articleId);
+      
+      toast({
+        title: 'Success',
+        description: result.message,
+      });
+      
+      await loadArticles();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to optimize article';
+      setError(errorMsg);
+      toast({
+        title: 'Error',
+        description: errorMsg,
+        variant: 'destructive',
+      });
+    } finally {
+      setOptimizingId(null);
+    }
   };
 
   const originalArticles = articles.filter(a => !a.is_optimized);
@@ -70,25 +106,24 @@ export default function ArticlesPage() {
           </p>
         </div>
 
-        {/* Info Alert */}
-        <Alert className="mb-6 border-primary/50 bg-primary/5">
-          <Terminal className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Note:</strong> Article scraping and optimization are handled by NodeJS automation scripts.
-            <br />
-            Run <code className="bg-muted px-2 py-1 rounded text-sm">npm run scrape</code> to fetch articles or{' '}
-            <code className="bg-muted px-2 py-1 rounded text-sm">npm run optimize</code> to optimize them.
-          </AlertDescription>
-        </Alert>
-
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-4 mb-8">
           <Button
             onClick={handleScrapeArticles}
+            disabled={scraping}
             size="lg"
           >
-            <Download className="w-5 h-5 mr-2" />
-            Scrape Articles (NodeJS)
+            {scraping ? (
+              <>
+                <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
+                Scraping...
+              </>
+            ) : (
+              <>
+                <Download className="w-5 h-5 mr-2" />
+                Scrape Articles
+              </>
+            )}
           </Button>
           
           <Button
@@ -140,11 +175,8 @@ export default function ArticlesPage() {
                 <FileText className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-xl font-semibold mb-2">No Original Articles</h3>
                 <p className="text-muted-foreground mb-4">
-                  Run the NodeJS scraping script to fetch articles from BeyondChats
+                  Click "Scrape Articles" to fetch articles from BeyondChats
                 </p>
-                <code className="bg-muted px-4 py-2 rounded text-sm">
-                  cd nodejs-automation && npm run scrape
-                </code>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -153,6 +185,7 @@ export default function ArticlesPage() {
                     key={article.id}
                     article={article}
                     onOptimize={handleOptimizeArticle}
+                    isOptimizing={optimizingId === article.id}
                   />
                 ))}
               </div>
@@ -176,11 +209,8 @@ export default function ArticlesPage() {
                 <Sparkles className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-xl font-semibold mb-2">No Optimized Articles</h3>
                 <p className="text-muted-foreground mb-4">
-                  Run the NodeJS optimization script to create AI-enhanced versions
+                  Click "Optimize" on any original article to create an AI-enhanced version
                 </p>
-                <code className="bg-muted px-4 py-2 rounded text-sm">
-                  cd nodejs-automation && npm run optimize
-                </code>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
