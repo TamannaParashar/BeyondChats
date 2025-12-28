@@ -1,4 +1,77 @@
-# Welcome to Your Miaoda Project
+# Article Management and Optimization System
+
+## Project Overview
+
+A comprehensive web-based article management and optimization system that scrapes articles from BeyondChats blogs, optimizes them using AI based on top-ranking Google search results, and displays both original and optimized versions through a responsive frontend interface.
+
+## Key Features
+
+### Phase 1: Article Scraping and API
+- Scrape articles from BeyondChats blogs (https://beyondchats.com/blogs/)
+- Store articles in Supabase database with complete metadata
+- Full CRUD API operations for article management
+
+### Phase 2: AI-Powered Article Optimization
+- Automated Google search for related top-ranking articles
+- Content extraction from top search results
+- LLM-powered article regeneration using Gemini 2.5 Flash
+- Reference citations appended to optimized articles
+
+### Phase 3: Professional Frontend Interface
+- Clean, modern UI with professional blue (#2563EB) and white (#F8FAFC) color scheme
+- Card-based layout for easy article browsing
+- Separate views for original and optimized articles
+- Responsive design for desktop and mobile devices
+- Real-time optimization status tracking
+
+## Tech Stack
+
+- **Frontend**: React + TypeScript + Vite
+- **UI Framework**: shadcn/ui + Tailwind CSS
+- **Backend**: Supabase (Database + Edge Functions)
+- **APIs**: 
+  - Webpage Content Extract API (for article scraping)
+  - Gemini 2.5 Flash LLM API (for content optimization)
+
+## How to Use
+
+### 1. Scrape Articles
+Click the "Scrape Articles" button on the main page to fetch articles from BeyondChats blogs. The system will automatically extract and store article content, including title, author, publish date, and full text.
+
+### 2. View Original Articles
+Navigate to the "Original" tab to see all scraped articles displayed in a clean card-based layout. Each card shows:
+- Article title and author
+- Publication date
+- Content preview
+- Link to original source
+
+### 3. Optimize Articles
+Click the "Optimize" button on any original article card to trigger AI-powered optimization. The system will:
+- Search for related top-ranking articles
+- Extract content from reference sources
+- Use AI to regenerate the article with improved formatting and style
+- Append reference citations
+
+### 4. View Optimized Articles
+Switch to the "Optimized" tab to see all AI-enhanced articles. Optimized articles include:
+- Improved content structure and readability
+- Professional formatting aligned with top-ranking articles
+- Reference citations at the bottom
+
+## Database Schema
+
+### Articles Table
+- `id`: UUID (Primary Key)
+- `title`: Article title
+- `content`: Full article text
+- `author`: Article author
+- `publish_date`: Publication date
+- `source_url`: Original article URL
+- `is_optimized`: Boolean flag
+- `reference_urls`: Array of reference URLs (for optimized articles)
+- `original_article_id`: Link to original article (for optimized versions)
+- `created_at`: Creation timestamp
+- `updated_at`: Last update timestamp
 
 ## Project Info
 
